@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import ArrowIcon from '../components/icons/ArrowIcon.astro';
+import { t } from '../data/i18n';
+---
+
+<BaseLayout title={t('404.meta')} titleKey="404.meta" noindex>
+  <main class="nf">
+    <p class="code" aria-hidden="true">404</p>
+    <span class="eyebrow" data-i18n="404.eyebrow">{t('404.eyebrow')}</span>
+    <h1 data-i18n="404.title">{t('404.title')}</h1>
+    <p class="text" data-i18n="404.text">{t('404.text')}</p>
+    <Button href="/" variant="primary"><span data-i18n="404.back">{t('404.back')}</span> <ArrowIcon /></Button>
+  </main>
+</BaseLayout>
+
+<style>
+.nf{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100svh;padding:var(--pad);overflow:hidden;text-align:center}
+/* same night-sky glow as the hero, without the photo */
+.nf::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(40% 30% at 80% 6%,rgba(130,160,255,.45),transparent 70%),radial-gradient(45% 40% at 25% 18%,rgba(139,92,246,.45),transparent 70%),radial-gradient(70% 35% at 55% 62%,rgba(168,85,247,.28),transparent 70%),linear-gradient(#0b0720,var(--bg))}
+.code{margin:0;padding-right:.1em;font:900 clamp(7rem,30vw,19rem)/1 var(--display);letter-spacing:-.025em;transform:skewX(-8deg);
+  background:linear-gradient(100deg,#c9b6ff 0%,#ffffff 35%,#bcd2ff 60%,#e0a8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(150,110,255,.45));animation:thumpText var(--beat) ease-in-out infinite}
+.eyebrow{margin-top:8px}
+h1{margin:0 0 14px;font:800 clamp(1.5rem,4vw,2.6rem)/1.15 var(--display);letter-spacing:-.02em}
+.text{margin:0 0 34px;max-width:42ch;font-size:clamp(1rem,1.5vw,1.1rem);line-height:1.65;color:#d4cbf0}
+</style>
+
+<script>
+  import { initLang } from '../scripts/lang';
+  initLang();
+</script>

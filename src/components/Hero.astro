@@ -1,0 +1,126 @@
+---
+import hero from '../assets/images/hero.jpg';
+import heroDj from '../assets/images/hero-dj.png';
+import crowdLeft from '../assets/images/crowd-left.png';
+import crowdRight from '../assets/images/crowd-right.png';
+import glass from '../assets/images/hero-glass.jpg';
+import { bgUrl, cssUrl } from '../lib/images';
+import Button from './Button.astro';
+import ArrowIcon from './icons/ArrowIcon.astro';
+import { t } from '../data/i18n';
+
+const [heroSrc, fgSrc, leftSrc, rightSrc, glassSrc] = await Promise.all([
+  bgUrl(hero),
+  bgUrl(heroDj),
+  bgUrl(crowdLeft),
+  bgUrl(crowdRight),
+  bgUrl(glass),
+]);
+
+const vars = {
+  '--hero-img': cssUrl(heroSrc),
+  '--hero-fg': cssUrl(fgSrc),
+  '--crowd-l': cssUrl(leftSrc),
+  '--crowd-r': cssUrl(rightSrc),
+  '--glass': cssUrl(glassSrc),
+};
+---
+
+<section class="hero" id="home" style={vars}>
+  <div class="hero-lights" aria-hidden="true"></div>
+  <div class="hero-flash" aria-hidden="true"></div>
+  <h1 id="title" data-glass-w={glass.width} data-glass-h={glass.height}>DJ LUCA</h1>
+  <div class="crowd crowd-l" aria-hidden="true"></div>
+  <div class="crowd crowd-r" aria-hidden="true"></div>
+  <div class="hero-fg" aria-hidden="true"></div>
+  <p class="tagline"><span data-i18n="hero.music">{t('hero.music')}</span><b>+</b><span data-i18n="hero.vibes">{t('hero.vibes')}</span><span class="result"><b>=</b><span class="good" data-i18n="hero.good">{t('hero.good')}</span></span></p>
+  <div class="hero-cta">
+    <Button href="#contact" variant="primary"><span data-i18n="hero.book">{t('hero.book')}</span> <ArrowIcon /></Button>
+    <Button href="#gallery"><span data-i18n="hero.gallery">{t('hero.gallery')}</span> <ArrowIcon /></Button>
+  </div>
+</section>
+
+<style>
+.hero{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:max(100svh,640px);padding:140px var(--pad) 190px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:
+    var(--hero-img,none) center 40%/cover no-repeat,
+    radial-gradient(40% 30% at 80% 6%,rgba(130,160,255,.55),transparent 70%),
+    radial-gradient(45% 40% at 25% 18%,rgba(139,92,246,.5),transparent 70%),
+    radial-gradient(70% 35% at 55% 62%,rgba(168,85,247,.3),transparent 70%),
+    linear-gradient(#0b0720,var(--bg))}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(6,4,13,.15),rgba(6,4,13,0) 35%,var(--bg) 96%)}
+.hero h1{position:relative;z-index:1;align-self:flex-start;margin:0 0 .22em;padding-right:.1em;font:900 15vw/1 var(--display);letter-spacing:-.025em;white-space:nowrap;transform:skewX(-8deg);transform-origin:left bottom;
+  /* translucent glass letters: the photo shows through them */
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 50%),
+    linear-gradient(100deg,rgba(150,110,255,.30) 0%,rgba(205,185,255,.22) 40%,rgba(235,244,255,.30) 65%,rgba(130,175,255,.24) 100%),
+    var(--glass) var(--gx,50%) var(--gy,40%)/var(--gw,100vw) var(--gh,70vw) no-repeat;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  /* light tint only, so the photo shows through the letters. No text-stroke (it draws the font's overlapping contours); thin drop-shadow rim instead */
+  filter:brightness(1.2) contrast(1.4) saturate(1.2) drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 18px rgba(170,140,255,.3));
+  mix-blend-mode:screen;transform-origin:50% 100%;animation:rise 1.2s cubic-bezier(.2,.8,.2,1) both,thumpText var(--beat) ease-in-out infinite}
+.tagline{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 52px;font:500 clamp(.75rem,1.5vw,.95rem)/1.4 var(--body);letter-spacing:.38em;text-transform:uppercase;color:#e4ddff;animation:rise 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
+.tagline{align-items:center;gap:6px 22px}
+.tagline b{font-weight:600;font-size:1.25em;line-height:1;color:#b79cff}
+/* the punchline ("Good times" / "Momente faine"): big display lettering, shimmering lavender fill, glowing underline */
+.tagline .result{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.tagline .result b{font-size:clamp(1.6rem,3.4vw,2.4rem);color:#c4b0ff;text-shadow:0 0 18px rgba(150,110,255,.8)}
+.tagline .good{position:relative;display:block;padding:.12em .04em .32em;font:800 clamp(1.45rem,4.3vw,3rem)/1 var(--display);letter-spacing:.03em;opacity:.95;
+  background:linear-gradient(100deg,#c9b6ff 0%,#ffffff 25%,#bcd2ff 50%,#e0a8ff 75%,#c9b6ff 100%) 0 0/200% 100% repeat-x;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(8,4,24,.8)) drop-shadow(0 0 20px rgba(150,110,255,.6));animation:sheen 5s linear infinite}
+.tagline .good::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;opacity:.4;transform-origin:left center;
+  background:linear-gradient(90deg,rgba(169,139,255,0),#a98bff 25%,#fff 50%,#a98bff 75%,rgba(169,139,255,0));box-shadow:0 0 8px rgba(150,110,255,.35);animation:underline 1.2s .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sheen{to{background-position:200% 0}}
+@keyframes underline{from{transform:scaleX(0);opacity:0}}
+.hero :global(.btn){align-self:flex-start;animation:rise 1.2s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) skewX(-8deg);filter:blur(8px)}}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px 14px;align-self:flex-start}
+.hero-fg{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--hero-fg) center 40%/cover no-repeat;-webkit-mask-image:linear-gradient(#000 60%,transparent 92%);mask-image:linear-gradient(#000 60%,transparent 92%)}
+.tagline,.hero :global(.btn){position:relative;z-index:3}
+.hero{--p:0}
+/* living crowd: two layers that bob and sway out of sync, plus pulsing stage lights */
+.crowd{position:absolute;inset:0;z-index:1;pointer-events:none;background:center 40%/cover no-repeat;transform-origin:50% 100%;will-change:transform;
+  translate:0 calc(var(--p)*-75px);scale:calc(1 + var(--p)*.08);
+  -webkit-mask-image:linear-gradient(#000 60%,transparent 92%);mask-image:linear-gradient(#000 60%,transparent 92%);
+  animation:bounce var(--beat) ease-in-out infinite}
+.crowd-l{background-image:var(--crowd-l)}
+.crowd-r{background-image:var(--crowd-r);animation-duration:calc(var(--beat)*1.15);animation-delay:-.4s}
+/* soft, slow pulse - everything in the hero breathes together */
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}28%{transform:translateY(-7px) scale(1.006)}55%{transform:translateY(0) scale(1)}72%{transform:translateY(-2.5px) scale(1.002)}}
+.hero::before{transform-origin:50% 100%;animation:thump var(--beat) ease-in-out infinite}
+.hero-fg{animation:thump var(--beat) ease-in-out infinite}
+@keyframes flash{0%,100%{opacity:.2}28%{opacity:.6}55%{opacity:.25}72%{opacity:.38}}
+.hero-flash{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(48% 58% at 62% 66%,rgba(170,90,255,.55),transparent 72%),radial-gradient(40% 30% at 50% 0%,rgba(110,150,255,.4),transparent 70%);animation:flash var(--beat) ease-in-out infinite}
+.hero-lights{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(26% 22% at 88% 10%,rgba(120,160,255,.55),transparent 70%),radial-gradient(24% 20% at 12% 14%,rgba(160,110,255,.45),transparent 70%),radial-gradient(22% 16% at 56% 6%,rgba(255,120,220,.3),transparent 70%);
+  animation:flash var(--beat) ease-in-out infinite}
+.hero::before{translate:0 calc(var(--p)*-40px);scale:calc(1 + var(--p)*.05)}
+.hero-fg{translate:0 calc(var(--p)*-120px);scale:calc(1 + var(--p)*.14);transform-origin:50% 100%}
+.hero h1{translate:0 calc(var(--p)*60px);opacity:calc(1 - var(--p)*.75)}
+.tagline,.hero :global(.btn){translate:0 calc(var(--p)*-40px);opacity:calc(1 - var(--p)*1.7)}
+.tagline,.hero :global(.btn){animation-name:fade}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}}
+@media (max-width:720px){
+  /* phones: the text block sits at the top (above the DJ's head) instead of the middle, and everything scales with the screen width */
+  .hero{justify-content:flex-start;padding-top:clamp(104px,15svh,150px);padding-bottom:150px}
+  .hero h1{margin-bottom:.28em}
+  .tagline{margin-bottom:26px;gap:8px 16px;font-size:clamp(.68rem,3vw,.85rem);letter-spacing:.22em}
+  /* "Music + Vibes" on the first line, the punchline on its own line below */
+  .tagline .result{flex:1 0 100%;gap:4px 14px}
+  .tagline .result b{font-size:clamp(1.5rem,7vw,2rem)}
+  .tagline .good{font-size:clamp(1.2rem,6.4vw,2.2rem)}
+  .hero-cta{gap:10px;width:100%}
+}
+@media (max-width:480px){
+  .hero-cta :global(.btn){flex:1 1 auto;justify-content:center;gap:10px;min-height:50px;padding:0 18px;font-size:.92rem}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hero{padding-top:96px;padding-bottom:90px}
+}
+</style>
+
+<script>
+  import { initHero } from '../scripts/hero';
+  initHero();
+</script>

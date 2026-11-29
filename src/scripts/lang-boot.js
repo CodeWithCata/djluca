@@ -1,0 +1,1 @@
+(function(){var d=document.documentElement,s=null;try{s=localStorage.getItem('lang')}catch(e){}if(s==='ro'||(s!=='en'&&(navigator.language||'').toLowerCase().indexOf('ro')===0)){d.setAttribute('data-lang-pending','');setTimeout(function(){d.removeAttribute('data-lang-pending')},2500)}})();

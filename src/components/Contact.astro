@@ -1,0 +1,37 @@
+---
+import contact from '../assets/images/contact.jpg';
+import { LINKS, whatsappUrl } from '../data/site';
+import { bgUrl, cssUrl } from '../lib/images';
+import Button from './Button.astro';
+import WhatsAppIcon from './icons/WhatsAppIcon.astro';
+import InstagramIcon from './icons/InstagramIcon.astro';
+import { t } from '../data/i18n';
+
+const contactUrl = await bgUrl(contact);
+---
+
+<section class="contact" id="contact">
+  <div class="cta" style={{ '--cta-img': cssUrl(contactUrl) }}>
+    <div>
+      <h2 data-i18n="contact.title" set:html={t('contact.title')} />
+      <p data-i18n="contact.text">{t('contact.text')}</p>
+    </div>
+    <div class="cta-actions">
+      <Button href={whatsappUrl} variant="wa" external data-wa-link><WhatsAppIcon /> WhatsApp</Button>
+      <Button href={LINKS.instagram} variant="ig" external><InstagramIcon />Instagram</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{padding:0 var(--pad) clamp(80px,10vw,140px)}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:28px;max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,84px);border:1px solid var(--line);border-radius:30px;
+  background:linear-gradient(90deg,rgba(8,5,20,.88),rgba(8,5,20,.25)),var(--cta-img,none) center/cover,radial-gradient(40% 90% at 70% 0%,rgba(110,140,255,.4),transparent 70%),radial-gradient(40% 80% at 95% 100%,rgba(168,85,247,.35),transparent 70%),linear-gradient(120deg,#0e0a20,#120b2c)}
+.cta h2{margin:0 0 6px;font:800 clamp(1.6rem,3.8vw,2.6rem)/1.15 var(--display);letter-spacing:-.02em}
+.cta h2 :global(span){opacity:.3}
+.cta p{margin:0;color:#dcd3f7;font-size:1.05rem}
+.cta-actions{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:720px){
+  .cta{flex-direction:column;align-items:flex-start}
+}
+</style>

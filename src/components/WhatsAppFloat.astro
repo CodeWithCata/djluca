@@ -1,0 +1,20 @@
+---
+import { whatsappUrl } from '../data/site';
+import WhatsAppIcon from './icons/WhatsAppIcon.astro';
+import { t } from '../data/i18n';
+---
+
+<a class="wa-float" href={whatsappUrl} target="_blank" rel="noopener noreferrer" data-wa-link aria-label={t('wa.label')} data-i18n-attr="aria-label:wa.label"><WhatsAppIcon /></a>
+
+<style>
+.wa-float{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;justify-content:center;width:62px;height:62px;padding:0;border-radius:999px;background:#25d366;color:#fff;font:600 .95rem var(--body);box-shadow:0 12px 32px -8px rgba(37,211,102,.55),0 0 0 1px rgba(255,255,255,.2) inset;transition:transform .25s,opacity .3s,visibility .3s,background .2s}
+.wa-float:hover{transform:translateY(-3px);background:#4ee88a}
+.wa-float :global(svg){width:24px;height:24px;fill:currentColor;stroke:none}
+.wa-float :global(svg){width:32px;height:32px}
+.wa-float.is-hidden{opacity:0;visibility:hidden;transform:translateY(12px)}
+</style>
+
+<script>
+  import { initWhatsAppFloat } from '../scripts/whatsapp';
+  initWhatsAppFloat();
+</script>

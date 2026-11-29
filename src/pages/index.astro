@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Gallery from '../components/Gallery.astro';
+import About from '../components/About.astro';
+import Events from '../components/Events.astro';
+import Faq from '../components/Faq.astro';
+import TikTok from '../components/TikTok.astro';
+import Contact from '../components/Contact.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import Footer from '../components/Footer.astro';
+import hero from '../assets/images/hero.jpg';
+import heroDj from '../assets/images/hero-dj.png';
+import crowdLeft from '../assets/images/crowd-left.png';
+import crowdRight from '../assets/images/crowd-right.png';
+import glass from '../assets/images/hero-glass.jpg';
+import { bgUrl } from '../lib/images';
+
+// Every image on the first screen, in paint order. Same calls as in Hero.astro, so they resolve to the same optimized files.
+// CSS background images are fetched at LOW priority by default (behind fonts, scripts and the off-screen sections),
+// so each one is preloaded with fetchpriority="high".
+const heroPreloads = await Promise.all([hero, heroDj, crowdLeft, crowdRight, glass].map((src) => bgUrl(src)));
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    {heroPreloads.map((href) => <link rel="preload" as="image" type="image/webp" href={href} fetchpriority="high" />)}
+  </Fragment>
+  <Header />
+  <main>
+    <Hero />
+    <Gallery />
+    <About />
+    <Events />
+    <Faq />
+    <TikTok />
+    <Contact />
+  </main>
+  <WhatsAppFloat />
+  <Footer />
+</BaseLayout>

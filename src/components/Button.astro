@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  variant?: 'primary' | 'wa' | 'ig';
+  external?: boolean;
+}
+
+const { variant, external = false, class: className, ...rest } = Astro.props;
+---
+
+<a
+  class:list={['btn', variant && `btn-${variant}`, className]}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  {...rest}><slot /></a>

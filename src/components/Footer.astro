@@ -1,0 +1,24 @@
+---
+import footerCrowd from '../assets/images/footer-crowd.jpg';
+import { bgUrl, cssUrl } from '../lib/images';
+
+const footerUrl = await bgUrl(footerCrowd);
+---
+
+<footer class="footer" style={{ '--footer-img': cssUrl(footerUrl) }}>
+  <span>© {new Date().getFullYear()} DJ Luca</span>
+</footer>
+
+<style>
+.footer{position:relative;isolation:isolate;overflow:hidden;padding:clamp(150px,22vw,330px) var(--pad) 34px;text-align:center;font-size:.85rem;color:var(--muted)}
+/* crowd photo along the bottom: fades into the page at the top, dark at the very bottom so the text stays readable */
+.footer::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--footer-img) center bottom/cover no-repeat;opacity:.7;
+  -webkit-mask-image:linear-gradient(to top,#000 35%,transparent 92%);mask-image:linear-gradient(to top,#000 35%,transparent 92%);
+  transform-origin:50% 100%;animation:thump var(--beat) ease-in-out infinite}
+.footer::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to top,rgba(6,4,13,.88),rgba(6,4,13,0) 38%),radial-gradient(60% 55% at 50% 100%,rgba(139,92,246,.35),transparent 70%)}
+.footer span{position:relative;color:#cfc6ec}
+
+
+@media (max-width:560px){.footer{padding-bottom:90px}}
+</style>
