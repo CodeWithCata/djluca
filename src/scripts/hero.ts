@@ -53,22 +53,34 @@ export function initHero() {
   document.fonts?.ready.then(layout);
 
   // --- scroll motion: the DJ rises and grows, the crowd lags behind
+  // Phones and touch devices skip it: updating the hero on every scroll frame is what made it laggy there. The hero then stays at rest (--p = 0).
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const light = matchMedia('(max-width: 720px), (hover: none) and (pointer: coarse)');
   let ticking = false;
+  let listening = false;
   function onScroll() {
     const p = Math.min(Math.max(scrollY / hero!.offsetHeight, 0), 1);
     hero!.style.setProperty('--p', p.toFixed(4));
     ticking = false;
   }
-  addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(onScroll);
-      }
-    },
-    { passive: true },
-  );
-  onScroll();
+  const onScrollEvent = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(onScroll);
+    }
+  };
+  // follows the screen: also correct after rotating a phone or resizing a desktop window
+  function syncScrollMotion() {
+    if (light.matches) {
+      if (listening) removeEventListener('scroll', onScrollEvent);
+      listening = false;
+      hero!.style.setProperty('--p', '0');
+    } else if (!listening) {
+      addEventListener('scroll', onScrollEvent, { passive: true });
+      listening = true;
+      onScroll();
+    }
+  }
+  light.addEventListener('change', syncScrollMotion);
+  syncScrollMotion();
 }
