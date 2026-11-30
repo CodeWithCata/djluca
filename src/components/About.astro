@@ -11,7 +11,7 @@ const aboutUrl = await bgUrl(about);
 
 <section class="about" id="about">
   <div class="about-in">
-    <div class="about-photo" role="img" aria-label={t('about.photo')} data-i18n-attr="aria-label:about.photo" style={{ '--about-img': cssUrl(aboutUrl) }}><div class="about-cut"></div></div>
+    <div class="about-photo" role="img" aria-label={t('about.photo')} data-i18n-attr="aria-label:about.photo" style={{ '--about-img': cssUrl(aboutUrl) }}><div class="about-cut"><div class="dj"><div class="dj-body"></div><div class="dj-head"></div></div></div></div>
     <div class="about-text">
       <span class="eyebrow" data-i18n="about.eyebrow">{t('about.eyebrow')}</span>
       <h2 class="about-title" data-i18n="about.title" set:html={t('about.title')} />
@@ -34,7 +34,33 @@ const aboutUrl = await bgUrl(about);
 .about-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(32px,6vw,90px);max-width:1180px;margin:0 auto}
 /* the DJ photo is a cutout (about-cut.png): the red wall is cleared and the dark surroundings dissolve into the page, so no card, tilt or glow is needed */
 .about-photo{position:relative;aspect-ratio:4/4.7}
-.about-cut{position:absolute;inset:0;background:var(--about-img,none) center/cover no-repeat}
+.about-cut{position:absolute;inset:0}
+/* ---- the DJ grooves to the beat ----
+   The same cut-out is stacked twice: .dj-head is only the head + the hand on the headphone (a soft oval mask), .dj-body is everything EXCEPT that oval.
+   The masks fade into each other, so there is no visible cut and no ghost of the old head. The head nods around the neck, the whole figure bounces and sways a little.
+   Only transform-type properties (translate / rotate / scale) are animated, so it runs on the GPU. cards.ts pauses it while About is off screen.
+   Knobs: --dj-beat (0.48s = 125 BPM, smaller = faster), --dj-nod (how far the head tips), --dj-bounce (how much the body drops), --dj-sway (side lean). */
+.dj{--dj-beat:.48s;--dj-nod:2deg;--dj-bounce:.5%;--dj-sway:.4deg;position:absolute;inset:0;transform-origin:50% 100%;will-change:translate,rotate;
+  animation:dj-groove calc(var(--dj-beat)*2) ease-in-out infinite,dj-sway calc(var(--dj-beat)*4) ease-in-out infinite alternate}
+.dj-body,.dj-head{position:absolute;inset:0;background:var(--about-img,none) center/cover no-repeat}
+.dj-head{transform-origin:45% 40%;will-change:translate,rotate;
+  -webkit-mask-image:radial-gradient(ellipse 25% 24% at 45% 21%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 25% 24% at 45% 21%,#000 70%,transparent 100%);
+  animation:dj-nod calc(var(--dj-beat)*2) ease-in-out infinite;animation-delay:calc(var(--dj-beat)*.12)}
+.dj-body{-webkit-mask-image:radial-gradient(ellipse 25% 24% at 45% 21%,transparent 70%,#000 85%);mask-image:radial-gradient(ellipse 25% 24% at 45% 21%,transparent 70%,#000 85%)}
+/* two nods per cycle: a strong one on the "one", a lighter one on the "two"; the head tips forward, rebounds up, and the body follows a hair later */
+@keyframes dj-nod{
+  0%{rotate:var(--dj-nod);translate:0 var(--dj-bounce)}
+  22%{rotate:calc(var(--dj-nod)*-.4);translate:0 calc(var(--dj-bounce)*-.4)}
+  50%{rotate:calc(var(--dj-nod)*.7);translate:0 calc(var(--dj-bounce)*.7)}
+  72%{rotate:calc(var(--dj-nod)*-.3);translate:0 calc(var(--dj-bounce)*-.2)}
+  100%{rotate:var(--dj-nod);translate:0 var(--dj-bounce)}}
+@keyframes dj-groove{
+  0%,100%{translate:0 var(--dj-bounce);scale:1 .997}
+  25%{translate:0 0;scale:1 1}
+  50%{translate:0 calc(var(--dj-bounce)*.5);scale:1 .999}
+  75%{translate:0 0;scale:1 1}}
+@keyframes dj-sway{from{rotate:calc(var(--dj-sway)*-1)}to{rotate:var(--dj-sway)}}
+@media (prefers-reduced-motion:reduce){.dj,.dj-head{animation:none;will-change:auto}}
 .about-text{--mont:var(--font-plus-jakarta-sans),var(--font-space-grotesk)}
 .about-text .eyebrow{margin-bottom:18px;font:300 clamp(.9rem,1.3vw,1.05rem)/1 var(--mont);color:#fff;letter-spacing:.34em}
 .about-title{margin:0 0 clamp(22px,3vw,34px);font:600 clamp(2.6rem,6vw,4.8rem)/1.05 var(--mont);letter-spacing:-.025em;color:#fff}
@@ -60,7 +86,9 @@ const aboutUrl = await bgUrl(about);
 @keyframes spin{to{rotate:360deg}}
 @media (prefers-reduced-motion:reduce){.disc{animation:none}}
 
-@media (max-width:760px){.about-in{grid-template-columns:1fr}.about-photo{max-width:360px;margin:0 auto}.sig{margin-right:6px}}
+/* Mobile: the photo's only child is absolutely positioned, so the box has no intrinsic width. With margin:0 auto in a grid cell it shrank to 0px wide
+   (and aspect-ratio then made it 0px tall): the DJ was there but invisible. An explicit width gives aspect-ratio something to work with. */
+@media (max-width:760px){.about-in{grid-template-columns:1fr}.about-photo{width:min(100%,360px);justify-self:center}.sig{margin-right:6px}}
 </style>
 
 <script>

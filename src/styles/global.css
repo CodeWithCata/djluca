@@ -3,6 +3,7 @@
   --line:rgba(255,255,255,.18); --glass:rgba(20,13,42,.55);
   --pad:clamp(20px,4.2vw,48px);
   --beat:1.7s; /* one soft pulse. Bigger = slower, smaller = faster */
+  --bob:3.6s; /* the DJ's head bob: one slow, smooth up-and-down. Bigger = slower */
   --signature:var(--font-permanent-marker); --display:var(--font-unbounded); --body:var(--font-space-grotesk);
 }
 *{box-sizing:border-box}
@@ -49,6 +50,8 @@ section{scroll-margin-top:24px}
 
 /* ---------- Shared keyframes ---------- */
 @keyframes thump{0%,100%{transform:scale(1)}28%{transform:scale(1.011)}55%{transform:scale(1)}72%{transform:scale(1.004)}}
+/* DJ bob: a single smooth rise and fall (sine-like, no stops or double hits) */
+@keyframes djBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.006)}}
 @keyframes thumpText{0%,100%{scale:1}28%{scale:1.008}55%{scale:1}72%{scale:1.003}}
 
 /* returning Romanian visitors: hidden for a moment until the text is switched (script in BaseLayout, released in scripts/lang.ts) */

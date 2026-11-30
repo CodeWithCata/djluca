@@ -163,7 +163,7 @@ export function initMotion() {
     add('.tt-ph:nth-child(1)', { par: 'py', speed: 0.1 });
     add('.tt-ph:nth-child(2)', { par: 'py', speed: -0.06 });
     add('.tt-ph:nth-child(3)', { par: 'py', speed: 0.16 });
-    add('.cta', { fx: 'scale', tilt: -1.2 });
+    add('.cta', { fx: 'scale' }); // full-width sheet: no tilt, a rotated full-bleed block would show gaps at the sides
     add('.cta > div:first-child', { speed: 0.04 });
     add('.cta-actions', { speed: -0.06 });
   }

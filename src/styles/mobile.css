@@ -129,8 +129,8 @@
       }
       /* each rule lists the element's existing animation first, then the scroll one (the lists must line up item for item) */
       :root .hero-fg {
-        animation-name: thump, m-hero-fg;
-        animation-duration: var(--beat), auto;
+        animation-name: djBob, m-hero-fg;
+        animation-duration: var(--bob), auto;
         animation-timing-function: ease-in-out, linear;
         animation-iteration-count: infinite, 1;
         animation-delay: 0s, 0s;
@@ -171,6 +171,7 @@
       }
       :root .about-cut {
         --dy: var(--par-about);
+        inset: calc(var(--par-about) * -1) 0; /* taller than the frame by the drift distance, so no edge shows while it moves */
         animation: m-drift-y linear both;
         animation-timeline: view();
         animation-range: cover;
@@ -196,7 +197,7 @@
 /* ---------- 5. fewer endless animations on phones ----------
    These are decorative loops that run forever and are the costly kind on a phone (filters, blend modes, many tiny SVG parts,
    or text that has to be repainted every frame). Everything stays in place, it just stops moving.
-   Kept running: the hero beat (crowd, DJ, lights, the DJ LUCA title pulse), the TikTok phone bounce, the waves in Events,
+   Kept running: the hero beat (crowd, DJ, lights, the DJ LUCA title pulse), the TikTok phone bounce,
    the gallery, the gramophone.
    To bring one back, delete its line here. */
 @media (max-width: 720px), (hover: none) and (pointer: coarse) {
@@ -204,6 +205,7 @@
   :root .disc, /* spinning discs with blur + drop-shadow (About) */
   :root .q, /* floating question marks with blur + drop-shadow (FAQ) */
   :root .beam, /* light beams with blend mode + mask + clip-path (Events) */
+  :root .wave, /* the two huge sound-wave ribbons (Events): ~3600px wide SVGs sliding under a mask, repainted every frame */
   :root .gtitle span /* the pulsing GALLERY word: filter + blend + clipped text */ {
     animation: none !important;
   }
@@ -215,12 +217,102 @@
   }
 }
 
-/* ---------- 6. small position tweaks ---------- */
+/* ---------- 6. Studio heading: breathing room ----------
+   The heading used to sit right under the previous section's edge. Now it has space above it and more space before the gramophone.
+   Padding is on .st-copy (not the heading), so the scroll reveal on the heading is untouched. Tune the two clamp() values to taste. */
 @media (max-width: 720px), (hover: none) and (pointer: coarse) {
-  /* Studio heading ("A few of the mixes" / "Câteva dintre mixaje"): 8px lower. Only the text moves, the space below it stays.
-     Change the 8px to taste; to do the same on desktop, copy this rule outside the media query. */
-  :root .st-copy .sec-title {
-    position: relative;
-    top: 8px;
+  :root .st-copy {
+    padding-top: clamp(56px, 17vw, 96px);
+    margin-bottom: clamp(40px, 11vw, 64px);
+  }
+}
+
+/* ---------- 7. FAQ: open / close without animating height ----------
+   The desktop version animates the height of the answer (::details-content block-size). That is a layout change on every frame,
+   and each frame also repaints the big blurred shadow of the card and re-lays-out the whole page below it: on a phone it stutters.
+   Here the height simply switches (one layout, one paint) and only opacity + translate are animated, which the GPU does by itself. */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  :root .faq details::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition: none;
+  }
+  :root .faq details {
+    transition: none;
+  }
+  :root .faq summary::after {
+    transition-duration: 0.2s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+    :root .faq details[open] p {
+      animation: m-faq-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+  }
+}
+@keyframes m-faq-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* ---------- 8. Events accordion (phones, same breakpoint as the stacked layout in Events.astro) ----------
+   What made it stutter: tapping a card animates the HEIGHT of two cards at once (one opens, one closes), and on every frame
+     - the photo, which was the card's own background, was re-scaled to the new size (cover) and re-painted,
+     - a big blurred box-shadow was transitioning and re-painted,
+     - everything below the cards was pushed around.
+   What it does now:
+     - the photo + its dark gradient live on a layer with a FIXED size (the open height), centred in the card. The card only
+       acts as a window that grows over it, so the image is painted once and never re-scaled while the card moves,
+     - the shadow is light and does not transition,
+     - the open / close is a little faster, and the text fades in once the window is already opening.
+   --ev-open is the open card height: the one number to change if you want taller or shorter cards. */
+@media (max-width: 760px) {
+  :root {
+    --ev-open: 330px;
+  }
+  :root .ev {
+    background: #1a1040;
+    box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.85);
+    transition:
+      height 0.5s cubic-bezier(0.25, 0.8, 0.2, 1),
+      border-color 0.3s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  :root .ev.on {
+    height: var(--ev-open);
+    box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.85);
+  }
+  :root .ev::before {
+    inset: auto 0;
+    top: 50%;
+    height: var(--ev-open);
+    translate: 0 -50%;
+    background:
+      linear-gradient(180deg, rgba(6, 4, 13, 0.15) 20%, rgba(6, 4, 13, 0.88)),
+      var(--img) var(--pos) / cover no-repeat;
+    transition: none;
+  }
+  :root .ev::after {
+    transition: opacity 0.4s; /* just the dimming of closed cards: opacity only */
+  }
+  :root .ev-body {
+    transition:
+      opacity 0.3s,
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s 0.3s;
+  }
+  :root .ev.on .ev-body {
+    transition:
+      opacity 0.4s 0.12s,
+      transform 0.5s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+  /* the wave ribbons are frozen (section 5): do not keep two giant layers alive on the GPU for nothing */
+  :root .wave {
+    will-change: auto;
   }
 }

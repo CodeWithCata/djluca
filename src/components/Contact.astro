@@ -25,13 +25,20 @@ const contactUrl = await bgUrl(contact);
 
 <style>
 .contact{padding:0 var(--pad) clamp(80px,10vw,140px);overflow-x:clip}
-.cta{display:flex;align-items:center;justify-content:space-between;gap:28px;max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,84px);border:1px solid var(--line);border-radius:30px;
+/* Layout: same as the original (inset card, max 1180px, text left / buttons right, stacked on phones).
+   Corners: squircle (corner-shape superellipse) with a bigger radius on top than on the bottom. */
+.cta{--radius:clamp(90px,15vw,170px);--radius-top:clamp(190px,34vw,360px);display:flex;align-items:center;justify-content:space-between;gap:28px;max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,84px);
+  border:1px solid rgba(255,255,255,.4);border-radius:var(--radius-top) var(--radius-top) var(--radius) var(--radius);corner-shape:superellipse(3);overflow:hidden;
   background:linear-gradient(90deg,rgba(8,5,20,.88),rgba(8,5,20,.25)),var(--cta-img,none) center/cover,radial-gradient(40% 90% at 70% 0%,rgba(110,140,255,.4),transparent 70%),radial-gradient(40% 80% at 95% 100%,rgba(168,85,247,.35),transparent 70%),linear-gradient(120deg,#0e0a20,#120b2c)}
 .cta h2{margin:0 0 6px;font:800 clamp(1.6rem,3.8vw,2.6rem)/1.15 var(--display);letter-spacing:-.02em}
 .cta h2 :global(span){opacity:.3}
 .cta p{margin:0;color:#dcd3f7;font-size:1.05rem}
 .cta-actions{display:flex;flex-wrap:wrap;gap:12px}
+@media (min-width:721px){
+  .cta{--radius-top:clamp(120px,10vw,170px);--radius:clamp(72px,6vw,100px)}
+}
 @media (max-width:720px){
-  .cta{flex-direction:column;align-items:flex-start}
+  .contact{padding-inline:0}
+  .cta{flex-direction:column;align-items:flex-start;max-width:none;width:100%;box-sizing:border-box;padding-inline:calc(var(--pad) + clamp(36px,6vw,84px))}
 }
 </style>

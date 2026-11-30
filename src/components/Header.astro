@@ -17,7 +17,7 @@ const nav: { href: string; key: Key }[] = [
 ---
 
 <header class="header">
-  <a class="brand" href="#home" aria-label={t('nav.brand')} data-i18n-attr="aria-label:nav.brand"><Image src={logo} alt="" width={88} height={88} format="webp" loading="eager" /><span>DJ Luca</span></a>
+  <a class="brand" href="#home" aria-label={t('nav.brand')} data-i18n-attr="aria-label:nav.brand"><Image src={logo} alt="" width={112} height={112} format="webp" loading="eager" /><span>DJ Luca</span></a>
   <div class="nav-wrap" id="menu">
     <nav class="links" aria-label={t('nav.main')} data-i18n-attr="aria-label:nav.main">
       {nav.map((n, i) => <a href={n.href} aria-current={i === 0 ? 'page' : undefined} data-i18n={n.key}>{t(n.key)}</a>)}
@@ -51,7 +51,7 @@ const nav: { href: string; key: Key }[] = [
 .brand{display:flex;align-items:center;gap:12px;font:400 clamp(1.5rem,2.2vw,2rem)/1 var(--signature);letter-spacing:.03em;padding:0}
 /* hand-painted marker lettering (less of a signature), with the same lavender-to-white fill as the hero title */
 .brand span{display:block;padding:.2em .2em .2em 0;transform:rotate(-3deg);background:linear-gradient(100deg,#c9b6ff 0%,#f4efff 55%,#bcd2ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 8px rgba(8,4,24,.75)) drop-shadow(0 0 14px rgba(150,110,255,.35))}
-.brand :global(img){width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--line),0 0 24px -4px rgba(168,85,247,.7)}
+.brand :global(img){width:56px;height:56px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px var(--line),0 0 24px -4px rgba(168,85,247,.7)}
 .nav-wrap{position:relative;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 6px;border-radius:999px;
   /* liquid glass: frosted, bright rim, soft depth */
   background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.13));
