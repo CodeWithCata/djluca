@@ -30,8 +30,7 @@ const GROUPS: Group[] = [
   { sel: '.about-text p', delay: 0.16, step: 0.08 },
   { sel: '.events .sec-title' },
   { sel: '.ev' },
-  { sel: '.faq .sec-title' },
-  { sel: '.faq details', step: 0.05 },
+  // FAQ is left out on purpose: its title and questions are simply there (no reveal on phones)
   { sel: '.tt-copy .sec-title' },
   { sel: '.tt-copy p', delay: 0.08 },
   { sel: '.tt-btn', delay: 0.16 },

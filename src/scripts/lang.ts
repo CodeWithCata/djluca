@@ -6,7 +6,7 @@ import { whatsappUrlFor } from '../data/site';
  *  - data-i18n="key"                      -> replaces the element's content
  *  - data-i18n-attr="aria-label:key,..."  -> replaces those attributes
  *  - data-wa-link                          -> WhatsApp link with the message in the chosen language
- * The choice is remembered; the first time, the browser language is used (Romanian browsers get Romanian).
+ * The choice is remembered; the first time anyone visits, the site opens in Romanian (whatever their browser language is).
  */
 const STORAGE_KEY = 'lang';
 
@@ -17,8 +17,7 @@ function initialLang(): Lang {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isLang(saved)) return saved;
   } catch {}
-  const browser = (navigator.language || '').toLowerCase();
-  return browser.startsWith('ro') ? 'ro' : DEFAULT_LANG;
+  return 'ro'; // new visitors always start in Romanian; the EN button switches (and remembers) English
 }
 
 export function applyLang(lang: Lang) {
