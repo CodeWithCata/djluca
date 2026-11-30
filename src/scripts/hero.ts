@@ -54,6 +54,7 @@ export function initHero() {
 
   // --- scroll motion: the DJ rises and grows, the crowd lags behind
   // Phones and touch devices skip it: updating the hero on every scroll frame is what made it laggy there. The hero then stays at rest (--p = 0).
+  // Their parallax is pure CSS (scroll-driven animations in styles/mobile.css), which runs off the main thread.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const light = matchMedia('(max-width: 720px), (hover: none) and (pointer: coarse)');
   let ticking = false;

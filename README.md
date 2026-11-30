@@ -53,3 +53,9 @@ Check after deploying: https://securityheaders.com and https://pagespeed.web.dev
 - **404 page:** `src/pages/404.astro` (English and Romanian, texts in `i18n.ts`). Vercel serves it automatically for unknown URLs.
 - **Apple icon:** `public/apple-touch-icon.png` (180 x 180, the logo on the site's dark color) is what iPhones use when someone adds the site to the home screen.
 - **security.txt:** `public/.well-known/security.txt` tells security researchers how to reach you. It currently points to the Instagram profile; to use an email instead, change the line to `Contact: mailto:you@example.com`. The standard requires an expiry date, so **renew `Expires` once a year** (now 2027-11-01).
+
+### Studio section (videos + photos)
+
+- `src/components/Studio.astro`: two tap-to-play phone players and three photos, between About and Events. Texts in `i18n.ts` (`studio.*`, English and Romanian).
+- Videos live in `src/assets/video/` (H.264, 540 x 960, `faststart`). They are not downloaded until someone presses play; the poster images load lazily. To swap a clip, replace the file and its poster in `src/assets/images/` (`*-poster.jpg`), keeping the 9:16 shape.
+- The CSP in `vercel.json` has `media-src 'self'` for this. If videos are ever hosted elsewhere (YouTube, Cloudinary...), add that origin there.

@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Gallery from '../components/Gallery.astro';
 import About from '../components/About.astro';
+import Studio from '../components/Studio.astro';
 import Events from '../components/Events.astro';
 import Faq from '../components/Faq.astro';
 import TikTok from '../components/TikTok.astro';
@@ -32,6 +33,7 @@ const heroPreloads = await Promise.all([hero, heroDj, crowdLeft, crowdRight, gla
     <Hero />
     <Gallery />
     <About />
+    <Studio />
     <Events />
     <Faq />
     <TikTok />

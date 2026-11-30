@@ -1,5 +1,5 @@
 ---
-import about from '../assets/images/about.jpg';
+import about from '../assets/images/about-cut.png';
 import vinyl from '../assets/images/vinyl.svg?url';
 import cd from '../assets/images/cd.svg?url';
 import { bgUrl, cssUrl } from '../lib/images';
@@ -11,7 +11,7 @@ const aboutUrl = await bgUrl(about);
 
 <section class="about" id="about">
   <div class="about-in">
-    <div class="about-photo" role="img" aria-label={t('about.photo')} data-i18n-attr="aria-label:about.photo" style={{ '--about-img': cssUrl(aboutUrl) }}></div>
+    <div class="about-photo" role="img" aria-label={t('about.photo')} data-i18n-attr="aria-label:about.photo" style={{ '--about-img': cssUrl(aboutUrl) }}><div class="about-cut"></div></div>
     <div class="about-text">
       <span class="eyebrow" data-i18n="about.eyebrow">{t('about.eyebrow')}</span>
       <h2 class="about-title" data-i18n="about.title" set:html={t('about.title')} />
@@ -32,11 +32,9 @@ const aboutUrl = await bgUrl(about);
 .about::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
   background:radial-gradient(38% 42% at 102% 18%,rgba(139,92,246,.32),transparent 70%),radial-gradient(40% 35% at -4% 82%,rgba(110,80,255,.24),transparent 70%),radial-gradient(30% 25% at 55% 100%,rgba(168,85,247,.18),transparent 70%);filter:blur(10px)}
 .about-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(32px,6vw,90px);max-width:1180px;margin:0 auto}
-.about-photo{position:relative;aspect-ratio:4/4.7;border-radius:30px;overflow:hidden;background:var(--about-img,none) center/cover no-repeat,#1a1040;
-  border:1px solid rgba(205,180,255,.55);transform:perspective(1400px) rotateY(14deg) rotate(-4deg);transform-origin:50% 50%;transition:transform .6s cubic-bezier(.2,.8,.2,1);
-  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 60px -6px rgba(139,92,246,.65),0 50px 80px -30px rgba(0,0,0,.95)}
-.about-photo:hover{transform:perspective(1400px) rotateY(6deg) rotate(-2deg)}
-.about-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.2),transparent 38%,rgba(40,20,90,.35))}
+/* the DJ photo is a cutout (about-cut.png): the red wall is cleared and the dark surroundings dissolve into the page, so no card, tilt or glow is needed */
+.about-photo{position:relative;aspect-ratio:4/4.7}
+.about-cut{position:absolute;inset:0;background:var(--about-img,none) center/cover no-repeat}
 .about-text{--mont:var(--font-plus-jakarta-sans),var(--font-space-grotesk)}
 .about-text .eyebrow{margin-bottom:18px;font:300 clamp(.9rem,1.3vw,1.05rem)/1 var(--mont);color:#fff;letter-spacing:.34em}
 .about-title{margin:0 0 clamp(22px,3vw,34px);font:600 clamp(2.6rem,6vw,4.8rem)/1.05 var(--mont);letter-spacing:-.025em;color:#fff}
@@ -62,7 +60,7 @@ const aboutUrl = await bgUrl(about);
 @keyframes spin{to{rotate:360deg}}
 @media (prefers-reduced-motion:reduce){.disc{animation:none}}
 
-@media (max-width:760px){.about-in{grid-template-columns:1fr}.about-photo{max-width:360px;margin:0 auto;transform:perspective(1400px) rotateY(8deg) rotate(-3deg)}.sig{margin-right:6px}}
+@media (max-width:760px){.about-in{grid-template-columns:1fr}.about-photo{max-width:360px;margin:0 auto}.sig{margin-right:6px}}
 </style>
 
 <script>

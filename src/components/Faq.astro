@@ -33,7 +33,7 @@ const questions = [1, 2, 3, 4, 5].map((n) => ({ qKey: `faq.${n}.q` as Key, aKey:
 .faq details[open] summary::after{transform:translateY(3px) rotate(-135deg)}
 .faq details p{margin:0;padding:0 26px 24px;max-width:62ch;line-height:1.7;color:#cfc5ee}
 /* decorative question marks: same glass look as the hero title, floating behind the cards */
-.faq{position:relative;isolation:isolate}
+.faq{position:relative;isolation:isolate;overflow-x:clip}
 .faq-in{position:relative;z-index:1}
 .faq-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
   background:radial-gradient(40% 55% at 85% 20%,rgba(139,92,246,.22),transparent 70%),radial-gradient(35% 45% at 10% 75%,rgba(110,140,255,.16),transparent 70%)}

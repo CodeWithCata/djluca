@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/mobile.css'; // phones / touch only: parallax, tap feedback, reveals, cheaper glass
 import { Font, getImage } from 'astro:assets';
 import ogImage from '../assets/images/hero.jpg';
 import { SITE, LINKS } from '../data/site';
@@ -75,8 +76,10 @@ const jsonLd = {
     <script>
       import { initMotion } from '../scripts/motion';
       import { initCards } from '../scripts/cards';
+      import { initReveal } from '../scripts/reveal';
       initMotion();
       initCards();
+      initReveal();
     </script>
   </body>
 </html>

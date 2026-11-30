@@ -43,7 +43,7 @@ export const en = {
 
   'about.eyebrow': 'About me',
   'about.title': 'Hi, I’m <em>Luca!</em>',
-  'about.photo': 'DJ Luca at the decks',
+  'about.photo': 'DJ Luca at the controller',
   'about.p1':
     'I’m a DJ who lives for the energy of the crowd and the power of music. I mix house, dance and the biggest party hits, <span class="hl">creating sets that</span> bring people together and turn moments into memories.',
   'about.p2': 'Music isn’t just what I do — <span class="hl">it’s who I am.</span>',
@@ -86,6 +86,18 @@ export const en = {
 
   'wa.label': 'Book Luca on WhatsApp',
   'wa.message': "Hi Luca! I'd like to book you for an event.",
+
+  'studio.title': 'A few of the <em>mixes</em>',
+  'studio.play': 'Play video',
+  'studio.close': 'Close video',
+  'studio.screen': 'Video player',
+  'studio.pause': 'Pause video',
+  'studio.pick': 'Pick a record',
+  'studio.standby': 'Waiting for a record…',
+  'studio.insert': 'Put the record on',
+  'studio.eject': 'Take the record off',
+  'studio.v1': 'Live on the decks',
+  'studio.v2': 'Hands on the controller',
 
   '404.meta': 'Page not found – DJ Luca',
   '404.eyebrow': 'Page not found',
@@ -132,7 +144,7 @@ export const ro: Record<Key, string> = {
 
   'about.eyebrow': 'Despre mine',
   'about.title': 'Salut, sunt <em>Luca!</em>',
-  'about.photo': 'DJ Luca la console',
+  'about.photo': 'DJ Luca la controller',
   'about.p1':
     'Sunt un DJ care trăiește pentru energia publicului și puterea muzicii. Mixez house, dance și cele mai mari hituri de petrecere, <span class="hl">creând seturi care</span> aduc oamenii împreună și transformă clipele în amintiri.',
   'about.p2': 'Muzica nu e doar ceea ce fac — <span class="hl">e ceea ce sunt.</span>',
@@ -177,6 +189,18 @@ export const ro: Record<Key, string> = {
 
   'wa.label': 'Rezervă-l pe Luca pe WhatsApp',
   'wa.message': 'Salut Luca! Aș vrea să te rezerv pentru un eveniment.',
+
+  'studio.title': 'Câteva dintre <em>mixaje</em>',
+  'studio.play': 'Redă videoclipul',
+  'studio.close': 'Închide videoclipul',
+  'studio.screen': 'Player video',
+  'studio.pause': 'Pune videoclipul pe pauză',
+  'studio.pick': 'Alege un disc',
+  'studio.standby': 'Aștept un disc…',
+  'studio.insert': 'Pune discul',
+  'studio.eject': 'Ia discul',
+  'studio.v1': 'Live la console',
+  'studio.v2': 'Mâinile pe controller',
 
   '404.meta': 'Pagina nu a fost găsită – DJ Luca',
   '404.eyebrow': 'Pagina nu există',

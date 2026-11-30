@@ -1,9 +1,9 @@
 ---
 import '../styles/event-icons.css';
-import g1 from '../assets/images/gallery-1.jpg';
-import g3 from '../assets/images/gallery-3.jpg';
-import g4 from '../assets/images/gallery-4.jpg';
-import g5 from '../assets/images/gallery-5.jpg';
+import wedding from '../assets/images/events-wedding.jpg';
+import birthday from '../assets/images/events-birthday.jpg';
+import club from '../assets/images/events-club.jpg';
+import party from '../assets/images/events-party.jpg';
 import { bgUrl, cssUrl } from '../lib/images';
 import Button from './Button.astro';
 import ArrowIcon from './icons/ArrowIcon.astro';
@@ -13,14 +13,16 @@ import ClubIcon from './icons/ClubIcon.astro';
 import PartyIcon from './icons/PartyIcon.astro';
 import { t, type Key } from '../data/i18n';
 
+// pos = focal point, so the closed (narrow) panels still show the subject of each photo
 const items = [
-  { key: 'events.wedding', image: g4, Icon: WeddingIcon },
-  { key: 'events.birthday', image: g1, Icon: BirthdayIcon },
-  { key: 'events.club', image: g3, Icon: ClubIcon },
-  { key: 'events.party', image: g5, Icon: PartyIcon },
+  { key: 'events.wedding', image: wedding, pos: 'center 55%', Icon: WeddingIcon },
+  { key: 'events.birthday', image: birthday, pos: 'center 70%', Icon: BirthdayIcon },
+  { key: 'events.club', image: club, pos: 'center 40%', Icon: ClubIcon },
+  { key: 'events.party', image: party, pos: 'center 45%', Icon: PartyIcon },
 ];
 
-const events = await Promise.all(items.map(async (e) => ({ ...e, url: await bgUrl(e.image) })));
+// panels are at most ~620px wide, so 1400px covers 2x screens without shipping the full-size photo
+const events = await Promise.all(items.map(async (e) => ({ ...e, url: await bgUrl(e.image, 1400) })));
 
 // ---- background: flowing sound-wave ribbons + sweeping light beams (no dots, no grid) ----
 // Each ribbon is a sum of sines whose cycle repeats every PERIOD units, so sliding it by one period loops seamlessly.
@@ -75,7 +77,7 @@ const ribbons = [
     <h2 class="sec-title" data-i18n="events.title">{t('events.title')}</h2>
     <div class="ev-row" id="evRow">
       {events.map(({ Icon, ...e }, i) => (
-        <article class:list={['ev', { on: i === 0 }]} tabindex="0" aria-label={t(e.key as Key)} data-i18n-attr={`aria-label:${e.key}`} style={{ '--img': cssUrl(e.url) }}>
+        <article class:list={['ev', { on: i === 0 }]} tabindex="0" aria-label={t(e.key as Key)} data-i18n-attr={`aria-label:${e.key}`} style={{ '--img': cssUrl(e.url), '--pos': e.pos }}>
           <span class="ev-ico"><Icon /></span>
           <span class="ev-v" aria-hidden="true" data-i18n={e.key}>{t(e.key as Key)}</span>
           <div class="ev-body">
@@ -90,7 +92,7 @@ const ribbons = [
 </section>
 
 <style>
-.events{position:relative;padding:0 var(--pad) clamp(90px,11vw,160px)}
+.events{position:relative;padding:0 var(--pad) clamp(90px,11vw,160px);overflow-x:clip}
 .events-in{position:relative;z-index:1;max-width:1180px;margin:0 auto}
 /* ---- custom background: light beams and flowing sound-wave ribbons (no glows) ---- */
 .events-bg{position:absolute;inset:-40px 0 0;z-index:0;overflow:hidden;pointer-events:none;
@@ -111,8 +113,8 @@ const ribbons = [
 @media (max-width:760px){.wave{width:max(260vw,1600px)}.beam{width:50%}}
 .events .sec-title{max-width:16ch}
 .ev-row{display:flex;gap:clamp(10px,1.4vw,16px);height:clamp(400px,46vw,540px);margin-top:clamp(28px,4vw,48px)}
-.ev{--img:none;position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:26px;border:1px solid var(--line);cursor:pointer;outline-offset:4px;
-  background:var(--img) center/cover no-repeat,#1a1040;box-shadow:0 30px 60px -28px rgba(0,0,0,.9);
+.ev{--img:none;--pos:center;position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:26px;border:1px solid var(--line);cursor:pointer;outline-offset:4px;
+  background:var(--img) var(--pos)/cover no-repeat,#1a1040;box-shadow:0 30px 60px -28px rgba(0,0,0,.9);
   transition:flex-grow .8s cubic-bezier(.25,.8,.2,1),border-color .5s,box-shadow .8s}
 .ev::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,4,13,.15) 20%,rgba(6,4,13,.88));transition:opacity .6s}
 .ev::after{content:"";position:absolute;inset:0;background:rgba(6,4,13,.38);transition:opacity .8s;pointer-events:none}

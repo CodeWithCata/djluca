@@ -24,7 +24,7 @@ const contactUrl = await bgUrl(contact);
 </section>
 
 <style>
-.contact{padding:0 var(--pad) clamp(80px,10vw,140px)}
+.contact{padding:0 var(--pad) clamp(80px,10vw,140px);overflow-x:clip}
 .cta{display:flex;align-items:center;justify-content:space-between;gap:28px;max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,84px);border:1px solid var(--line);border-radius:30px;
   background:linear-gradient(90deg,rgba(8,5,20,.88),rgba(8,5,20,.25)),var(--cta-img,none) center/cover,radial-gradient(40% 90% at 70% 0%,rgba(110,140,255,.4),transparent 70%),radial-gradient(40% 80% at 95% 100%,rgba(168,85,247,.35),transparent 70%),linear-gradient(120deg,#0e0a20,#120b2c)}
 .cta h2{margin:0 0 6px;font:800 clamp(1.6rem,3.8vw,2.6rem)/1.15 var(--display);letter-spacing:-.02em}

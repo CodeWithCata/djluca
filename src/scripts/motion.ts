@@ -3,7 +3,12 @@
  * Everything here is optional polish. With "reduce motion" on, none of it runs.
  * On phones and touch devices the scroll-linked part (reveals, exits, parallax) is off: reading the position of ~30 elements and
  * restyling them on every scroll frame is what made scrolling laggy there. Everything just sits in its normal place.
+ * Phones get their own version without per-frame JavaScript: one-time reveals (scripts/reveal.ts) and CSS scroll-driven parallax (styles/mobile.css).
  */
+// Strength knobs. 1 = the original subtle motion; raise them for more, lower them for less.
+const DEPTH = 1.7; // parallax: multiplies every `speed` below (how much layers drift against the scroll)
+const TRAVEL = 1.4; // enter / exit: multiplies how far things slide, so arrivals and departures are easier to see
+
 type Item = {
   el: HTMLElement;
   fx: string;
@@ -14,6 +19,8 @@ type Item = {
   off: number;
   ex: number;
   tilt: number;
+  max: number;
+  key?: string;
   after?: (it: Item, cy: number) => void;
 };
 
@@ -26,6 +33,7 @@ type Opts = {
   par?: string;
   ex?: number | ((i: number) => number);
   tilt?: number;
+  max?: number;
   after?: Item['after'];
 };
 
@@ -37,6 +45,8 @@ export function initMotion() {
   const $$ = (q: string) => Array.from(document.querySelectorAll<HTMLElement>(q));
   const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const smooth = (t: number) => t * t * (3 - 2 * t); // eases in AND out: exits start and finish softly
+  const depth = (s: number) => Math.max(-0.42, Math.min(0.42, s * DEPTH));
   let vh = innerHeight;
   let queued = false;
   let on = false; // scroll-linked effects running
@@ -96,13 +106,14 @@ export function initMotion() {
         el,
         fx: o.fx || '',
         d: (o.d == null ? 0 : o.d) + (o.stagger ? i : 0),
-        speed: o.speed || 0,
+        speed: depth(o.speed || 0),
         hx: o.hx || 0,
         par: o.par || '',
         off: 0,
         after: o.after,
         ex: (typeof o.ex === 'function' ? o.ex(i) : o.ex) || 0,
         tilt: o.tilt || 0,
+        max: o.max || 0,
       }),
     );
   }
@@ -117,23 +128,44 @@ export function initMotion() {
     });
     add('.wall-ui', { fx: 'up', d: 1 });
     add('.gtitle', { hx: innerWidth < 900 ? 0.14 : 0.3 });
-    add('.about-photo', { fx: 'left', speed: 0.07, ex: -60, tilt: -4 });
+    // About: the photo slides in from the left, the text arrives line by line
+    add('.about-photo', { fx: 'left', speed: 0.07, ex: -60 });
+    add('.about-text .eyebrow', { fx: 'up' });
+    add('.about-title', { fx: 'up', d: 1 });
+    add('.about-text p', { fx: 'up', d: 2, stagger: true });
+    add('.sig', { fx: 'up', d: 4 });
     add('.disc.d1', { speed: 0.16 });
     add('.disc.d2', { speed: -0.1 });
     add('.disc.d3', { speed: 0.2 });
     add('.disc.d4', { speed: -0.14 });
+    // Studio: the vinyl backdrop lags behind the scroll (depth), the heading and the whole gramophone stage rise in and out
+    add('.st-bg-img', { speed: -0.055, max: 88 });
+    add('.st-copy', { fx: 'up' });
+    add('.gp', { fx: 'scale', d: 1 });
+    // Events: the light beams and sound waves drift at different speeds behind the cards
+    add('.events .sec-title', { fx: 'up' });
+    add('.events .wv-a', { speed: 0.12 });
+    add('.events .wv-c', { speed: -0.1 });
+    add('.events .b1', { speed: 0.1 });
+    add('.events .b2', { speed: -0.08 });
     add('.ev', { fx: 'up', d: 1, stagger: innerWidth > 760, ex: (i) => (innerWidth > 760 ? (i - 1.5) * 22 : 0) });
+    add('.faq .sec-title', { fx: 'up' });
     add('.faq details', { fx: 'up', d: 1, ex: (i) => (i % 2 ? 1 : -1) * 26 });
     add('.q.q1', { par: 'py', speed: 0.22 });
     add('.q.q2', { par: 'py', speed: -0.16 });
     add('.q.q3', { par: 'py', speed: 0.3 });
     add('.q.q4', { par: 'py', speed: -0.24 });
+    // TikTok: heading, text and button arrive in turn; the three phones drift at different speeds
+    add('.tt-copy .sec-title', { fx: 'up' });
+    add('.tt-copy p', { fx: 'up', d: 1 });
     add('.tt-btn', { fx: 'up', d: 2 });
     add('.tt-phones', { fx: 'scale', d: 1, tilt: 3 });
     add('.tt-ph:nth-child(1)', { par: 'py', speed: 0.1 });
     add('.tt-ph:nth-child(2)', { par: 'py', speed: -0.06 });
     add('.tt-ph:nth-child(3)', { par: 'py', speed: 0.16 });
     add('.cta', { fx: 'scale', tilt: -1.2 });
+    add('.cta > div:first-child', { speed: 0.04 });
+    add('.cta-actions', { speed: -0.06 });
   }
 
   function frame() {
@@ -142,6 +174,7 @@ export function initMotion() {
       return;
     }
     vh = innerHeight;
+    const room = root.scrollHeight - vh - scrollY; // scrolling still left on the page (read before any write)
     const n = items.length;
     const R: DOMRect[] = new Array(n);
     const H: number[] = new Array(n);
@@ -167,35 +200,48 @@ export function initMotion() {
       let op = 1;
       let rot = 0;
       if (it.fx) {
-        e = ease(clamp((vh * 0.96 - top) / (vh * 0.3) - it.d * 0.15)); // enter: slides in, fades up
-        o = clamp((vh * 0.2 - bot) / (vh * 0.28)); // exit: as it passes the top of the screen
-        o = o * o;
+        e = ease(clamp((vh * 0.96 - top) / (vh * 0.34) - it.d * 0.15)); // enter: slides in, fades up
+        // exit: begins once the bottom edge is above ~40% of the screen and finishes as it leaves, eased at both ends.
+        // `reach` is where the bottom edge ends up when the page is scrolled all the way down; things that never get
+        // that far up (the last section) keep their resting look instead of fading at the end of the page.
+        const reach = bot - room;
+        const can = clamp((vh * 0.3 - reach) / (vh * 0.15));
+        o = smooth(clamp((vh * 0.42 - bot) / (vh * 0.5))) * can;
         const q = 1 - e;
         if (it.fx === 'left') {
-          tx = -q * 90;
-          ty = q * 30;
+          tx = -q * 90 * TRAVEL;
+          ty = q * 30 * TRAVEL;
         } else if (it.fx === 'scale') {
-          ty = q * 70;
-          sc = 0.93 + 0.07 * e;
+          ty = q * 70 * TRAVEL;
+          sc = 0.92 + 0.08 * e;
         } else {
-          ty = q * 64;
+          ty = q * 64 * TRAVEL;
         }
-        ty -= o * 46;
-        sc -= o * (it.fx === 'scale' ? 0.05 : 0.045);
+        ty -= o * 52 * TRAVEL;
+        sc -= o * (it.fx === 'scale' ? 0.07 : 0.06);
         tx += it.ex * o;
         rot = it.tilt * o;
-        op = clamp(e * (1 - 0.9 * o));
+        op = clamp(e * (1 - o));
       }
-      if (it.speed) ty += (cy - vh / 2) * it.speed;
+      if (it.speed) {
+        let drift = (cy - vh / 2) * it.speed;
+        if (it.max) drift = clamp(drift, -it.max, it.max);
+        ty += drift;
+      }
       if (it.hx) tx += (cy - vh / 2) * it.hx;
-      if (it.par === 'py') {
-        el.style.setProperty('--py', ty.toFixed(1) + 'px');
-      } else if (it.fx || it.speed || it.hx) {
-        el.style.translate = tx.toFixed(1) + 'px ' + ty.toFixed(1) + 'px';
-        if (it.fx) {
-          el.style.opacity = op.toFixed(3);
-          el.style.scale = sc.toFixed(4);
-          if (it.tilt) el.style.rotate = rot.toFixed(2) + 'deg';
+      // only touch the element when something actually changed (fewer style recalculations per scroll frame)
+      const key = tx.toFixed(1) + '|' + ty.toFixed(1) + '|' + sc.toFixed(3) + '|' + op.toFixed(3) + '|' + rot.toFixed(2);
+      if (key !== it.key) {
+        it.key = key;
+        if (it.par === 'py') {
+          el.style.setProperty('--py', ty.toFixed(1) + 'px');
+        } else if (it.fx || it.speed || it.hx) {
+          el.style.translate = tx.toFixed(1) + 'px ' + ty.toFixed(1) + 'px';
+          if (it.fx) {
+            el.style.opacity = op.toFixed(3);
+            el.style.scale = sc.toFixed(4);
+            if (it.tilt) el.style.rotate = rot.toFixed(2) + 'deg';
+          }
         }
       }
       it.off = ty;

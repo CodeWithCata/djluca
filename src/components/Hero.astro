@@ -81,7 +81,7 @@ const vars = {
 .hero{--p:0}
 /* living crowd: two layers that bob and sway out of sync, plus pulsing stage lights */
 .crowd{position:absolute;inset:0;z-index:1;pointer-events:none;background:center 40%/cover no-repeat;transform-origin:50% 100%;will-change:transform;
-  translate:0 calc(var(--p)*-75px);scale:calc(1 + var(--p)*.08);
+  translate:0 calc(var(--p)*-120px);scale:calc(1 + var(--p)*.11);
   -webkit-mask-image:linear-gradient(#000 60%,transparent 92%);mask-image:linear-gradient(#000 60%,transparent 92%);
   animation:bounce var(--beat) ease-in-out infinite}
 .crowd-l{background-image:var(--crowd-l)}
@@ -95,10 +95,10 @@ const vars = {
 .hero-lights{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
   background:radial-gradient(26% 22% at 88% 10%,rgba(120,160,255,.55),transparent 70%),radial-gradient(24% 20% at 12% 14%,rgba(160,110,255,.45),transparent 70%),radial-gradient(22% 16% at 56% 6%,rgba(255,120,220,.3),transparent 70%);
   animation:flash var(--beat) ease-in-out infinite}
-.hero::before{translate:0 calc(var(--p)*-40px);scale:calc(1 + var(--p)*.05)}
-.hero-fg{translate:0 calc(var(--p)*-120px);scale:calc(1 + var(--p)*.14);transform-origin:50% 100%}
-.hero h1{translate:0 calc(var(--p)*60px);opacity:calc(1 - var(--p)*.75)}
-.tagline,.hero :global(.btn){translate:0 calc(var(--p)*-40px);opacity:calc(1 - var(--p)*1.7)}
+.hero::before{translate:0 calc(var(--p)*-70px);scale:calc(1 + var(--p)*.07)}
+.hero-fg{translate:0 calc(var(--p)*-190px);scale:calc(1 + var(--p)*.18);transform-origin:50% 100%}
+.hero h1{translate:0 calc(var(--p)*110px);opacity:calc(1 - var(--p)*.85)}
+.tagline,.hero :global(.btn){translate:0 calc(var(--p)*-70px);opacity:calc(1 - var(--p)*1.7)}
 .tagline,.hero :global(.btn){animation-name:fade}
 @keyframes fade{from{opacity:0;transform:translateY(16px)}}
 @media (max-width:720px){
@@ -113,7 +113,11 @@ const vars = {
   .hero-cta{gap:10px;width:100%}
 }
 @media (max-width:480px){
-  .hero-cta :global(.btn){flex:1 1 auto;justify-content:center;gap:10px;min-height:50px;padding:0 18px;font-size:.92rem}
+  /* phones: the two buttons stack, one under the other. They are only as wide as the longer label (both the same width),
+     so they stay on the left, beside the DJ, instead of running across his head */
+  .tagline{margin-bottom:46px}
+  .hero-cta{display:grid;grid-template-columns:1fr;width:max-content;max-width:100%;gap:12px}
+  .hero-cta :global(.btn){align-self:stretch;justify-content:center;gap:10px;min-height:50px;padding:0 22px;font-size:.98rem}
 }
 @media (max-height:520px) and (orientation:landscape){
   .hero{padding-top:96px;padding-bottom:90px}

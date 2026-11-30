@@ -1,0 +1,360 @@
+/* =====================================================================================================================
+   MOBILE POLISH: phones and touch devices only. Desktop is untouched.
+
+   Every rule sits inside the same "light" query that motion.ts and hero.ts use:
+       (max-width: 720px), (hover: none) and (pointer: coarse)
+   Selectors start with :root to out-rank the scoped component styles, whatever order the bundler puts them in.
+
+   Performance rules used here (why this stays smooth):
+     - only transform-type properties (translate / scale) and opacity are animated: the GPU does the work, not the main thread
+     - parallax is CSS scroll-driven animation (animation-timeline), so NO JavaScript runs while you scroll
+     - wrapped in @supports: a browser without it (iOS older than 26) simply shows the static page
+     - "reduce motion" turns all of it off
+
+   1. one-time reveals      2. tap feedback      3. parallax (scroll-driven)      4. cheaper glass
+   ===================================================================================================================== */
+
+/* ---------- 1. one-time reveals (scripts/reveal.ts adds .rv, then .is-in the first time a block is on screen) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+    :root .rv:not(.is-in) {
+      opacity: 0;
+    }
+    /* `backwards`: holds the hidden start during the delay, and leaves NOTHING behind afterwards (no lingering GPU layer) */
+    :root .rv.is-in {
+      animation: m-rise 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0s) backwards;
+    }
+    :root .rv-l.is-in {
+      animation-name: m-slide-left;
+    }
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    translate: 0 34px;
+  }
+}
+@keyframes m-slide-left {
+  from {
+    opacity: 0;
+    translate: -40px 22px;
+  }
+}
+
+/* ---------- 2. tap feedback: touch screens have no hover, so a press has to answer on its own ---------- */
+@media (hover: none) and (pointer: coarse) {
+  :root a,
+  :root button,
+  :root summary {
+    -webkit-tap-highlight-color: transparent; /* no grey flash: the press animation below replaces it */
+  }
+  :root .btn,
+  :root .wall-btn,
+  :root .menu-btn,
+  :root .lang-btn,
+  :root .links a,
+  :root .faq summary,
+  :root .wa-float,
+  :root .gp-close {
+    touch-action: manipulation; /* no double-tap-zoom wait */
+  }
+  /* the springy part: `scale` is its own property, so it never fights the translate / transform animations these elements already have */
+  :root .btn {
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      scale 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :root .wall-btn {
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      scale 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :root .menu-btn,
+  :root .lang-btn {
+    transition: scale 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :root .btn:active,
+  :root .wall-btn:active,
+  :root .menu-btn:active {
+    scale: 0.94;
+  }
+  :root .lang-btn:active {
+    scale: 0.95;
+  }
+  :root .wa-float:active,
+  :root .gp-close:active {
+    transform: scale(0.92); /* both already transition `transform` */
+  }
+  :root .links a:active {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  :root .faq summary:active {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* ---------- 3. parallax: CSS scroll-driven animations (no JavaScript while scrolling) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+    @supports (animation-timeline: view()) {
+      :root {
+        /* ===== knobs: raise for more depth, lower for less ===== */
+        --par-depth: 1; /* multiplies every drift below the hero (1 = as designed, 0 = none) */
+        --par-hero-fg: -90px; /* the DJ rises this far while the hero scrolls away ... */
+        --par-hero-fg-zoom: 1.12; /* ... and grows this much */
+        --par-hero-crowd: -46px;
+        --par-hero-crowd-zoom: 1.06;
+        --par-hero-bg: -26px;
+        --par-hero-title: 56px; /* DJ LUCA sinks (and fades) */
+        --par-hero-copy: -48px; /* tagline + buttons float up (and fade) */
+      }
+
+      /* ---- hero: layers move at different speeds over the first screen of scrolling (scroll(root) = the page itself) ----
+         Keyframes only have a `to` on purpose: the start is then "whatever it is now", so the intro animations keep working. */
+      @keyframes m-hero-bg {
+        to {
+          translate: 0 var(--par-hero-bg);
+          scale: 1.04;
+        }
+      }
+      @keyframes m-hero-crowd {
+        to {
+          translate: 0 var(--par-hero-crowd);
+          scale: var(--par-hero-crowd-zoom);
+        }
+      }
+      @keyframes m-hero-fg {
+        to {
+          translate: 0 var(--par-hero-fg);
+          scale: var(--par-hero-fg-zoom);
+        }
+      }
+      @keyframes m-hero-title {
+        to {
+          translate: 0 var(--par-hero-title);
+          opacity: 0.15;
+        }
+      }
+      @keyframes m-hero-copy {
+        to {
+          translate: 0 var(--par-hero-copy);
+          opacity: 0;
+        }
+      }
+      /* Each rule lists the element's existing animation first, then the scroll one (the lists must line up item for item). */
+      :root .hero::before {
+        animation-name: thump, m-hero-bg;
+        animation-duration: var(--beat), auto;
+        animation-timing-function: ease-in-out, linear;
+        animation-iteration-count: infinite, 1;
+        animation-delay: 0s, 0s;
+        animation-fill-mode: none, both;
+        animation-timeline: auto, scroll(root block);
+        animation-range: normal, 0px 100svh;
+      }
+      :root .crowd {
+        animation-name: bounce, m-hero-crowd;
+        animation-duration: var(--beat), auto;
+        animation-timing-function: ease-in-out, linear;
+        animation-iteration-count: infinite, 1;
+        animation-delay: 0s, 0s;
+        animation-fill-mode: none, both;
+        animation-timeline: auto, scroll(root block);
+        animation-range: normal, 0px 100svh;
+      }
+      :root .crowd-r {
+        animation-duration: calc(var(--beat) * 1.15), auto;
+        animation-delay: -0.4s, 0s;
+      }
+      :root .hero-fg {
+        animation-name: thump, m-hero-fg;
+        animation-duration: var(--beat), auto;
+        animation-timing-function: ease-in-out, linear;
+        animation-iteration-count: infinite, 1;
+        animation-delay: 0s, 0s;
+        animation-fill-mode: none, both;
+        animation-timeline: auto, scroll(root block);
+        animation-range: normal, 0px 100svh;
+      }
+      :root .hero h1 {
+        animation-name: rise, thumpText, m-hero-title;
+        animation-duration: 1.2s, var(--beat), auto;
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), ease-in-out, linear;
+        animation-iteration-count: 1, infinite, 1;
+        animation-delay: 0s, 0s, 0s;
+        animation-fill-mode: both, none, both;
+        animation-timeline: auto, auto, scroll(root block);
+        animation-range: normal, normal, 0px 100svh;
+      }
+      /* tagline + buttons: gone by the time half a screen has scrolled past (the buttons are long off the top by then) */
+      :root .hero .tagline {
+        animation-name: fade, m-hero-copy;
+        animation-duration: 1.2s, auto;
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), linear;
+        animation-iteration-count: 1, 1;
+        animation-delay: 0.15s, 0s;
+        animation-fill-mode: both, both;
+        animation-timeline: auto, scroll(root block);
+        animation-range: normal, 0px 55svh;
+      }
+      :root .hero .btn {
+        animation-name: fade, m-hero-copy;
+        animation-duration: 1.2s, auto;
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1), linear;
+        animation-iteration-count: 1, 1;
+        animation-delay: 0.3s, 0s;
+        animation-fill-mode: both, both;
+        animation-timeline: auto, scroll(root block);
+        animation-range: normal, 0px 55svh;
+      }
+
+      /* ---- everything below the hero: a layer drifts by --dy while its own box crosses the screen (view() = enter to leave) ----
+         Positive --dy = the layer lags behind the page (feels far away). Negative = it runs ahead (feels close). */
+      @keyframes m-drift-y {
+        from {
+          translate: 0 calc(var(--dy, 40px) * -1);
+        }
+        to {
+          translate: 0 var(--dy, 40px);
+        }
+      }
+      @keyframes m-drift-x {
+        from {
+          translate: calc(var(--dx, 20px) * -1) 0;
+        }
+        to {
+          translate: var(--dx, 20px) 0;
+        }
+      }
+
+      /* gallery: the glass GALLERY word slides sideways behind the photos */
+      :root .gtitle {
+        --dx: calc(var(--par-depth) * 22px);
+        animation: m-drift-x linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+
+      /* about: the cut-out DJ drifts inside its frame, the four discs float at different depths (they keep spinning) */
+      :root .about-cut {
+        --dy: calc(var(--par-depth) * 26px);
+        animation: m-drift-y linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+      :root .disc {
+        animation-name: spin, m-drift-y;
+        animation-duration: var(--t), auto;
+        animation-timing-function: linear, linear;
+        animation-iteration-count: infinite, 1;
+        animation-direction: var(--dir, normal), normal;
+        animation-delay: 0s, 0s;
+        animation-fill-mode: none, both;
+        animation-timeline: auto, view();
+        animation-range: normal, cover;
+      }
+      :root .d1 {
+        --dy: calc(var(--par-depth) * 70px);
+      }
+      :root .d2 {
+        --dy: calc(var(--par-depth) * -50px);
+        --dir: reverse;
+      }
+      :root .d3 {
+        --dy: calc(var(--par-depth) * 80px);
+      }
+      :root .d4 {
+        --dy: calc(var(--par-depth) * -60px);
+        --dir: reverse;
+      }
+
+      /* studio: the vinyl backdrop lags behind (its box is 90px taller than the section, so it never runs out of image) */
+      :root .st-bg-img {
+        --dy: calc(var(--par-depth) * 70px);
+        animation: m-drift-y linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+
+      /* events: light beams + sound waves, moved as one layer (the mask fades its edges, so the move never shows a seam) */
+      :root .events-bg {
+        --dy: calc(var(--par-depth) * 44px);
+        animation: m-drift-y linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+
+      /* faq: the glass question marks. Their float keeps running; the drift is ADDED on top (animation-composition: add) */
+      :root .q {
+        animation-name: qfloat, m-drift-y;
+        animation-duration: var(--d), auto;
+        animation-timing-function: ease-in-out, linear;
+        animation-iteration-count: infinite, 1;
+        animation-delay: var(--qd, 0s), 0s;
+        animation-fill-mode: none, both;
+        animation-composition: replace, add;
+        animation-timeline: auto, view();
+        animation-range: normal, cover;
+      }
+      :root .q1 {
+        --dy: calc(var(--par-depth) * 44px);
+      }
+      :root .q2 {
+        --dy: calc(var(--par-depth) * -30px);
+        --qd: -3s;
+      }
+      :root .q3 {
+        --dy: calc(var(--par-depth) * 60px);
+        --qd: -5s;
+      }
+      :root .q4 {
+        --dy: calc(var(--par-depth) * -46px);
+        --qd: -1.5s;
+      }
+
+      /* tiktok: three phones at three depths (their beat bounce keeps running, the drift is added on top) */
+      :root .tt-ph {
+        animation-name: bump, m-drift-y;
+        animation-duration: var(--beat), auto;
+        animation-timing-function: ease-in-out, linear;
+        animation-iteration-count: infinite, 1;
+        animation-delay: var(--bd, 0s), 0s;
+        animation-fill-mode: none, both;
+        animation-composition: replace, add;
+        animation-timeline: auto, view();
+        animation-range: normal, cover;
+      }
+      :root .tt-ph:nth-child(1) {
+        --dy: calc(var(--par-depth) * 20px);
+        --bd: -0.3s;
+      }
+      :root .tt-ph:nth-child(2) {
+        --dy: calc(var(--par-depth) * -16px);
+        --bd: 0s;
+      }
+      :root .tt-ph:nth-child(3) {
+        --dy: calc(var(--par-depth) * 34px);
+        --bd: -0.6s;
+      }
+    }
+  }
+}
+
+/* ---------- 4. cheaper glass: backdrop-filter re-blurs everything behind it on every frame that content moves ----------
+   Over the animated hero and the floating question marks that is a lot of repeated GPU work on a phone. The surfaces
+   already have a translucent fill, so they keep their look without the blur. (The header keeps its blur.) */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  :root .btn,
+  :root .glass,
+  :root .wall-btn,
+  :root .tt-play,
+  :root .shot .hint {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

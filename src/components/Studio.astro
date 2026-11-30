@@ -1,0 +1,271 @@
+---
+import posterDecks from '../assets/images/on-the-decks-poster.jpg';
+import posterMix from '../assets/images/the-mix-poster.jpg';
+import discsBg from '../assets/images/studio-discs-bg.jpg';
+import videoDecks from '../assets/video/on-the-decks.mp4?url';
+import videoMix from '../assets/video/the-mix.mp4?url';
+import { bgUrl, cssUrl } from '../lib/images';
+import { machineSvg, armSvg } from '../lib/gramophone-svg';
+import { t } from '../data/i18n';
+
+// one record per mix: the poster is printed on the record label, the video plays on the screen
+const records = await Promise.all(
+  [
+    { key: 'studio.v1', src: videoDecks, poster: posterDecks, tint: '#a98bff' },
+    { key: 'studio.v2', src: videoMix, poster: posterMix, tint: '#ff6b8b' },
+  ].map(async (r) => ({
+    key: r.key as 'studio.v1' | 'studio.v2',
+    src: r.src,
+    tint: r.tint,
+    label: await bgUrl(r.poster, 240),
+    poster: await bgUrl(r.poster, 540),
+  })),
+);
+const discsUrl = await bgUrl(discsBg, 2560, 90);
+---
+
+<section class="studio" id="studio" style={{ '--studio-bg': cssUrl(discsUrl) }}>
+  <!-- the vinyl backdrop is its own layer, a little taller than the section, so it can drift slower than the page (parallax) -->
+  <div class="st-bg" aria-hidden="true"><div class="st-bg-img"></div></div>
+  <div class="st-in">
+    <div class="st-copy">
+      <h2 class="sec-title" data-i18n="studio.title" set:html={t('studio.title')} />
+    </div>
+
+    <div class="gp gp-fresh" data-gp>
+      <div class="gp-left">
+        <div class="gp-machine">
+          <Fragment set:html={machineSvg} />
+          <!-- invisible square over the platter: where a record lands -->
+          <span class="gp-anchor" aria-hidden="true"></span>
+          <span class="gp-note" aria-hidden="true">♪</span>
+          <span class="gp-note n2" aria-hidden="true">♫</span>
+          <span class="gp-note n3" aria-hidden="true">♪</span>
+        </div>
+        <Fragment set:html={armSvg} />
+
+        <div class="gp-shelf">
+          {records.map((r) => (
+            <div class="gp-item">
+              <div class="gp-slot">
+                <button
+                  class="gp-disc"
+                  type="button"
+                  data-src={r.src}
+                  data-poster={r.poster}
+                  data-title={r.key}
+                  aria-pressed="false"
+                  aria-label={`${t('studio.insert')}: ${t(r.key)}`}
+                  style={{ '--label': cssUrl(r.label), '--tint': r.tint }}
+                >
+                  <span class="gp-disc-in"></span>
+                  <span class="gp-sheen"></span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="gp-hint" data-i18n="studio.pick">{t('studio.pick')}</p>
+      </div>
+
+      <!-- the player: desktop = a screen that slides in beside the gramophone; phones = a modal popover (see the CSS) -->
+      <dialog class="gp-screen" open aria-label={t('studio.screen')}>
+        <div class="gp-frame">
+          <button class="gp-close" type="button" aria-label={t('studio.close')} data-i18n-attr="aria-label:studio.close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <div class="gp-tv">
+            <video class="gp-video" playsinline preload="none"></video>
+            <div class="gp-standby">
+              <span class="gp-sb-disc" aria-hidden="true"></span>
+              <span class="gp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span data-i18n="studio.standby">{t('studio.standby')}</span>
+            </div>
+            <button class="gp-pp" type="button" aria-label={t('studio.play')}>
+              <span class="gp-pp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg></span>
+            </button>
+            <span class="gp-bar" aria-hidden="true"></span>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</section>
+
+<style>
+.studio{position:relative;isolation:isolate;padding:0 var(--pad) clamp(80px,10vw,140px);overflow-x:clip}
+.st-bg{--st-bleed:90px;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 94%,transparent 100%)}
+/* --st-bleed = how much taller than the section the image is, i.e. how far it can drift (keep it above the 88 in motion.ts) */
+.st-bg-img{position:absolute;inset:calc(var(--st-bleed)*-1) 0;background:var(--studio-bg) center/cover no-repeat;will-change:translate}
+.st-in{max-width:1180px;margin:0 auto}
+@media (max-width:860px){.st-bg-img{background-position:88% center}}
+.st-copy{text-align:center;margin-bottom:clamp(28px,4vw,52px)}
+.st-copy .sec-title{max-width:none;margin-bottom:0}
+.st-copy h2 :global(em){font-style:italic;color:#c4b0ff}
+
+/* ---- the stage: the gramophone is centred until a record lands, then it makes room and the screen slides in beside it ---- */
+.gp{display:grid;grid-template-columns:1fr 0fr;column-gap:0;align-items:center;transition:grid-template-columns .85s cubic-bezier(.3,.7,.2,1),column-gap .85s cubic-bezier(.3,.7,.2,1)}
+.gp.is-live{grid-template-columns:1fr .9fr;column-gap:clamp(28px,5vw,80px)}
+.gp-left{position:relative;width:100%;max-width:480px;margin:0 auto;min-width:0}
+.gp-machine{position:relative;z-index:1;aspect-ratio:4/5}
+.gp-machine :global(.gp-svg){display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5)) drop-shadow(0 0 46px rgba(139,92,246,.2))}
+/* the tonearm layer sits above the shelf, so the needle is drawn on top of the record */
+.gp-left :global(.gp-arm-layer){position:absolute;left:0;top:0;z-index:3;width:100%;aspect-ratio:4/5;height:auto;pointer-events:none;overflow:visible}
+.gp-left :global(.gp-arm){transform:rotate(-64deg);transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.gp-left :global(.gp-arm.is-down){transform:rotate(0deg)}
+/* 52% of the cabinet width, centred on the platter (165,355 of 400x500) */
+.gp-anchor{position:absolute;left:41.25%;top:71%;width:52%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+
+/* the LED equaliser on the cabinet: bars sit low, and dance while a record plays */
+.gp-machine :global(.gp-bars rect){transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--r,.4));transition:transform .5s}
+.gp-machine.is-playing :global(.gp-bars rect){animation:gpBars var(--d,.8s) ease-in-out var(--l,0s) infinite alternate}
+@keyframes gpBars{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+
+/* music notes drifting out of the horn while a record plays */
+.gp-note{position:absolute;left:34%;top:22%;z-index:2;font:700 1.5rem/1 var(--body);color:#d9c7ff;opacity:0;pointer-events:none;text-shadow:0 0 12px rgba(139,92,246,.9)}
+.gp-machine.is-playing .gp-note{animation:gpNote 3.2s ease-out infinite}
+.gp-machine.is-playing .n2{left:44%;top:16%;animation-delay:1.1s;font-size:1.9rem}
+.gp-machine.is-playing .n3{left:26%;top:30%;animation-delay:2.1s;font-size:1.2rem}
+@keyframes gpNote{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:.95}100%{opacity:0;transform:translate(-26px,-110px) rotate(-18deg)}}
+
+/* ---- records on the shelf ---- */
+.gp-shelf{position:relative;z-index:2;display:flex;justify-content:center;gap:clamp(22px,5vw,48px);margin-top:clamp(10px,2vw,22px)}
+.gp-item{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
+.gp-slot{position:relative;width:clamp(96px,15vw,128px);aspect-ratio:1}
+/* "pick a record" goes away for good after the first record is chosen (JS drops .gp-fresh); it keeps its space so nothing shifts */
+.gp-hint{transition:opacity .4s,visibility 0s .4s;margin:14px 0 0;text-align:center;font:500 .72rem/1 var(--body);letter-spacing:.34em;text-transform:uppercase;color:#f1ecff}
+
+.gp:not(.gp-fresh) .gp-hint{opacity:0;visibility:hidden}
+.gp-disc{position:absolute;inset:0;z-index:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1);will-change:transform}
+.gp-disc.is-loaded{z-index:2;cursor:pointer}
+.gp-disc:focus-visible{outline:2px solid #c4b0ff;outline-offset:5px}
+@media (hover:hover){.gp-disc:not(.is-loaded):hover{transform:translateY(-8px) scale(1.05)}}
+.gp-disc-in{position:absolute;inset:0;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,#0c0913 0 1.5px,#191325 1.5px 3px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.07),0 12px 24px -8px rgba(0,0,0,.85)}
+/* label = the mix poster */
+.gp-disc-in::before{content:"";position:absolute;inset:31%;border-radius:50%;background:var(--label) center/cover no-repeat,#241647;box-shadow:0 0 0 2px var(--tint),0 0 0 5px rgba(0,0,0,.5)}
+.gp-disc-in::after{content:"";position:absolute;left:50%;top:50%;width:5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#07040f;box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
+.gp-sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 35deg,transparent 0 18%,rgba(255,255,255,.16) 24%,transparent 30% 68%,rgba(255,255,255,.12) 74%,transparent 80%)}
+.gp-disc.is-spin .gp-disc-in{animation:gpSpin 2.6s linear infinite}
+.gp-disc.is-paused .gp-disc-in{animation-play-state:paused}
+@keyframes gpSpin{to{rotate:360deg}}
+
+/* quiet pulse on the records until the first one is chosen */
+.gp-fresh .gp-slot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(255,255,255,.7);pointer-events:none;animation:gpPing 2.4s ease-out infinite}
+.gp-fresh .gp-item:nth-child(2) .gp-slot::after{animation-delay:1.2s}
+@keyframes gpPing{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+
+/* ---- the screen: dark until a record is on ---- */
+.gp-screen:not([open]){display:none}
+.gp-tv{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;border-radius:24px;border:1px solid rgba(205,180,255,.4);background:#09060f;
+  box-shadow:0 30px 60px -24px #000}
+.gp-tv::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 28%,transparent 60%,rgba(6,4,13,.75))}
+.gp-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
+.gp-tv.is-on .gp-video{opacity:1;animation:gpOn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes gpOn{0%{filter:brightness(2.6) blur(8px);transform:scale(1.06)}100%{filter:none;transform:none}}
+.gp-standby{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;
+  font:600 .7rem/1.4 var(--body);letter-spacing:.24em;text-transform:uppercase;color:#a99bd0;
+  background:radial-gradient(70% 45% at 50% 42%,rgba(139,92,246,.28),transparent 72%),repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),linear-gradient(180deg,#0e0a1b,#07040f);transition:opacity .35s}
+.gp-tv.is-on .gp-standby{opacity:0;pointer-events:none}
+/* idle vinyl: grooves, purple label, a slow spin and a soft glow */
+.gp-sb-disc{position:relative;width:96px;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#07040f 0 3%,#8b5cf6 4% 17%,#1a1230 18% 21%,transparent 22%),repeating-radial-gradient(circle,#0c0913 0 1.5px,#1b1430 1.5px 3px);
+  box-shadow:0 0 0 1px rgba(196,176,255,.3),0 0 34px -4px rgba(139,92,246,.55);animation:gpSpin 7s linear infinite}
+.gp-sb-disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 35deg,transparent 0 18%,rgba(255,255,255,.14) 24%,transparent 30% 68%,rgba(255,255,255,.1) 74%,transparent 80%)}
+/* quiet equalizer, so the screen feels switched on and waiting */
+.gp-eq{display:flex;align-items:flex-end;gap:4px;height:18px}
+.gp-eq i{display:block;width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#d9c7ff,#8b5cf6);transform-origin:bottom;transform:scaleY(.2);animation:gpEq 1.6s ease-in-out infinite}
+.gp-eq i:nth-child(2){animation-delay:-.4s}.gp-eq i:nth-child(3){animation-delay:-.9s}.gp-eq i:nth-child(4){animation-delay:-.2s}.gp-eq i:nth-child(5){animation-delay:-1.2s}
+@keyframes gpEq{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(.85)}}
+.gp-pp{position:absolute;inset:0;z-index:4;display:grid;place-items:center;width:100%;padding:0;border:0;background:none;color:#fff;cursor:pointer;pointer-events:none;-webkit-tap-highlight-color:transparent}
+.gp-tv.is-on .gp-pp{pointer-events:auto}
+.gp-pp:focus-visible{outline:2px solid #c4b0ff;outline-offset:-5px;border-radius:24px}
+.gp-pp-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(10,6,24,.5);opacity:0;scale:.85;transition:opacity .25s,scale .25s}
+.gp-pp-ic svg{width:20px;height:20px;margin-left:2px;fill:#fff}
+.gp-tv.is-paused .gp-pp-ic{opacity:1;scale:1}
+.gp-bar{opacity:0;position:absolute;left:0;right:0;bottom:0;z-index:5;height:3px;background:linear-gradient(90deg,#8b5cf6,#d9c7ff);transform:scaleX(var(--prog,0));transform-origin:left;transition:transform .3s linear,opacity .3s;pointer-events:none}
+.gp-tv.is-on .gp-bar{opacity:1}
+
+/* ---- desktop: the screen sits beside the gramophone, hidden until a record lands, then it slides in ---- */
+.gp-screen{--vh:1vh;display:flex;justify-content:center;min-width:0;position:static;inset:auto;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:none;color:inherit;
+  opacity:0;visibility:hidden;transform:translateX(28px) scale(.96);transition:opacity .45s,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
+.gp.is-live .gp-screen{opacity:1;visibility:visible;transform:none;transition-delay:.3s,.3s,0s}
+.gp-screen:not([open]){display:none}
+.gp-frame{position:relative;width:min(100%,400px,calc((100vh - 150px) * 9 / 16))}
+/* X: sits on the top-right corner of the screen, stops the video and takes the record off */
+.gp-close{position:absolute;z-index:6;top:-14px;right:-14px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(18,12,36,.85);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 6px 18px -4px rgba(0,0,0,.7);transition:background .2s,border-color .2s,transform .2s}
+.gp-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gp-close:focus-visible{outline:2px solid #c4b0ff;outline-offset:3px}
+@media (hover:hover){.gp-close:hover{background:rgba(139,92,246,.55);border-color:rgba(255,255,255,.7);transform:scale(1.08)}}
+@supports (height:1dvh){.gp-screen{--vh:1dvh}}
+
+/* ---- phones: the screen is a popover: the page behind is blurred, the X (or Esc, or a tap outside) closes it and takes the record off ---- */
+@media (max-width:860px){
+  .gp,.gp.is-live{grid-template-columns:1fr;column-gap:0}
+  .gp-left{max-width:400px}
+  .gp-screen:not(:modal){display:none}
+  .gp-screen:modal{box-sizing:border-box;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;width:100%;max-width:none;height:100%;max-height:none;margin:0;overflow:hidden;overscroll-behavior:contain;
+    opacity:1;visibility:visible;transform:none;transition:none;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    animation:gpPop .32s cubic-bezier(.2,.8,.2,1)}
+  .gp-screen:modal::backdrop{background:rgba(6,4,13,.72);animation:gpFade .3s ease-out}
+  @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .gp-screen:modal::backdrop{background:rgba(6,4,13,.45);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
+  }
+  .gp-close{position:static;flex:none;width:44px;height:44px;background:rgba(18,12,36,.7);box-shadow:none}
+  .gp-close svg{width:20px;height:20px}
+  /* as big as the screen allows, always 9:16, never taller than the viewport (close button + padding reserved) */
+  .gp-frame{display:flex;flex-direction:column;align-items:flex-end;gap:12px;
+    width:min(calc(100vw - 32px),calc((100 * var(--vh) - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 9 / 16))}
+  .gp-frame .gp-tv{box-sizing:border-box;width:100%;max-width:none;border-radius:20px}
+}
+@keyframes gpPop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gpFade{from{opacity:0}to{opacity:1}}
+/* no page scroll behind the popover */
+:global(html.gp-lock){overflow:hidden}
+/* ---- entrance details ----
+   studio-reveal.ts puts .st-anim on the section, then .st-in-title / .st-in-machine / .st-in-shelf as each part scrolls into view (once).
+   Without .st-anim (no JS, reduced motion) none of this applies and nothing is ever hidden. The rise and exit while scrolling is in motion.ts.
+   Only opacity, translate, scale, filter and the arm / bar transforms are used: the record flight owns the disc's own transform. */
+.st-anim .st-bg{transition:opacity 2.2s ease-out .1s}
+.st-anim:not(.st-in-title) .st-bg{opacity:0}
+
+/* heading: comes into focus, then the italic word follows a beat later */
+.st-copy h2 :global(em){display:inline-block}
+.st-anim .st-copy .sec-title{transition:opacity 1s ease-out,filter 1.2s cubic-bezier(.2,.8,.2,1),translate 1.2s cubic-bezier(.2,.8,.2,1)}
+.st-anim:not(.st-in-title) .st-copy .sec-title{opacity:0;filter:blur(12px);translate:0 22px}
+.st-anim .st-copy .sec-title :global(em){transition:opacity 1s ease-out .3s,filter 1.2s cubic-bezier(.2,.8,.2,1) .3s,translate 1.2s cubic-bezier(.2,.8,.2,1) .3s}
+.st-anim:not(.st-in-title) .st-copy .sec-title :global(em){opacity:0;filter:blur(10px);translate:0 .3em}
+
+/* cabinet: the LED bars climb to their resting height (taller bars last), the tonearm settles in from the side */
+.st-anim:not(.st-in-machine) .gp-machine :global(.gp-bars rect){transform:scaleY(.04)}
+.st-anim.st-in-machine .gp-machine :global(.gp-bars rect){transition:transform 1s cubic-bezier(.2,.8,.2,1) calc(.45s + var(--r,.4)*.5s)}
+.st-anim:not(.st-in-machine) .gp-left :global(.gp-arm){transform:rotate(-90deg)}
+@keyframes gpArmIn{from{transform:rotate(-90deg)}}
+.gp-left :global(.gp-arm.is-intro){animation:gpArmIn 1.3s cubic-bezier(.3,.7,.2,1) .55s backwards}
+
+/* shelf: the records rise into place one after the other, then the hint fades in last */
+.st-anim .gp-item{transition:opacity .8s ease-out var(--dl,0s),translate 1.1s cubic-bezier(.2,.8,.2,1) var(--dl,0s),scale 1.1s cubic-bezier(.2,.8,.2,1) var(--dl,0s)}
+.st-anim:not(.st-in-shelf) .gp-item{opacity:0;translate:0 38px;scale:.84}
+.gp-item:nth-child(2){--dl:.18s}
+.st-anim:not(.st-in-shelf) .gp-hint{opacity:0}
+.st-anim.st-in-shelf .gp-fresh .gp-hint{transition:opacity .9s ease-out .8s,visibility 0s}
+
+@media (prefers-reduced-motion:reduce){
+  .gp-disc,.gp-left :global(.gp-arm),.gp-tv,.gp-video,.gp,.gp-screen,.gp-bar,.gp-pp-ic,.gp-standby,.gp-close,.gp-hint{transition-duration:.01ms;transition-delay:0s}
+  .gp-fresh .gp-slot::after,.gp-machine.is-playing .gp-note,.gp-machine.is-playing :global(.gp-bars rect),.gp-sb-disc,.gp-tv.is-on .gp-video,.gp-screen:modal,.gp-screen:modal::backdrop{animation:none}
+  .gp-machine.is-playing .gp-note{opacity:0}
+}
+</style>
+
+<script>
+  import { initGramophone } from '../scripts/gramophone';
+  import { initStudioReveal } from '../scripts/studio-reveal';
+  initGramophone();
+  initStudioReveal();
+</script>
