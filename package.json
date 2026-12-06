@@ -15,7 +15,7 @@
     "tunnel": "ngrok http 4321"
   },
   "dependencies": {
-    "astro": "^7.3.8"
+    "astro": "^7.4.14"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
